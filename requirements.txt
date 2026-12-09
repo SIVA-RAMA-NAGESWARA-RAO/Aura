@@ -1,0 +1,7 @@
+# Lightweight requirements for the Vercel serverless demo deployment.
+# The full GPU inference requirements are in backend/requirements.txt.
+fastapi>=0.115.0,<1.0.0
+pydantic>=2.7.0,<3.0.0
+pydantic-settings>=2.3.0,<3.0.0
+python-dotenv>=1.0.1
+httpx>=0.27.0

@@ -1,0 +1,15 @@
+# Example Cloudflare Tunnel config for Aura
+# 1. Create a tunnel: `cloudflared tunnel create aura`
+# 2. Copy the tunnel credentials JSON to ~/.cloudflared/<TUNNEL_ID>.json
+# 3. Update the values below and run: `cloudflared tunnel run aura`
+
+tunnel: <YOUR_TUNNEL_ID>
+credentials-file: /home/<user>/.cloudflared/<YOUR_TUNNEL_ID>.json
+
+ingress:
+  - hostname: aura.yourdomain.com
+    service: http://localhost:8000
+    originRequest:
+      connectTimeout: 30s
+      noTLSVerify: false
+  - service: http_status:404

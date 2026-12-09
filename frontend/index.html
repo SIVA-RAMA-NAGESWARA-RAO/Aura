@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aura — Self-Hosted LLM Chat</title>
+  <meta name="description" content="Aura is a self-hosted LLM inference backend serving quantized Qwen2.5-1.5B-Instruct over low-latency REST APIs." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app" id="app">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5"/>
+            <circle cx="12" cy="12" r="4" fill="currentColor" opacity="0.9"/>
+            <path d="M12 3v2M12 19v2M3 12h2M19 12h2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="brand-name">
+          <span class="brand-title">Aura</span>
+          <span class="brand-sub">self-hosted inference</span>
+        </div>
+      </div>
+
+      <button class="btn-new" id="newChatBtn" type="button">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <span>New chat</span>
+      </button>
+
+      <div class="sidebar-section">
+        <p class="sidebar-label">Connection</p>
+        <div class="field">
+          <label class="field-label" for="backendUrl">Backend URL</label>
+          <input class="field-input" id="backendUrl" type="url" placeholder="http://localhost:8000" spellcheck="false" />
+        </div>
+        <div class="conn-row">
+          <span class="status-pill" id="statusPill">
+            <span class="status-dot" id="statusDot"></span>
+            <span id="statusText">Disconnected</span>
+          </span>
+          <button class="btn-ghost" id="connectBtn" type="button">Connect</button>
+        </div>
+        <p class="conn-meta" id="connMeta">Point Aura at a running backend to start chatting.</p>
+      </div>
+
+      <div class="sidebar-section sidebar-section-grow">
+        <p class="sidebar-label">About this project</p>
+        <div class="about-card">
+          <p class="about-title">Aura Inference Backend</p>
+          <ul class="about-list">
+            <li><span class="about-k">Model</span><span class="about-v">Qwen2.5-1.5B-Instruct</span></li>
+            <li><span class="about-k">Serving</span><span class="about-v">FastAPI + REST</span></li>
+            <li><span class="about-k">Quantization</span><span class="about-v">4-bit NF4 (bitsandbytes)</span></li>
+            <li><span class="about-k">Features</span><span class="about-v">Structured prompting, session context, schema-checked responses</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <p class="sidebar-footer-text">Built by <span class="mono">SIVA-RAMA-NAGESWARA-RAO</span></p>
+        <p class="sidebar-footer-sub">Python · FastAPI · Qwen2.5 · Cloudflare Tunnel</p>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="mobile-menu-btn" id="mobileMenuBtn" type="button" aria-label="Open menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          </button>
+          <div>
+            <p class="topbar-title">Playground</p>
+            <p class="topbar-sub" id="topbarSub">Chat with your self-hosted Qwen2.5-1.5B-Instruct model.</p>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <div class="model-badge" id="modelBadge">
+            <span class="model-badge-dot"></span>
+            <span id="modelBadgeText">qwen2.5-1.5b-instruct</span>
+          </div>
+        </div>
+      </header>
+
+      <div class="messages" id="messages" aria-live="polite">
+        <div class="welcome" id="welcome">
+          <div class="welcome-icon">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.2"/>
+              <circle cx="12" cy="12" r="4" fill="currentColor" opacity="0.85"/>
+              <path d="M12 3v2M12 19v2M3 12h2M19 12h2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <h1 class="welcome-title">Meet <span class="accent">Aura</span>.</h1>
+          <p class="welcome-text">
+            A self-hosted LLM inference backend serving <span class="mono-inline">Qwen2.5-1.5B-Instruct</span> with
+            4-bit quantization, structured prompting, and conversation context management.
+          </p>
+          <div class="suggestions" id="suggestions">
+            <button class="suggestion" type="button" data-prompt="Explain what quantized LLM inference means in simple terms.">
+              <span class="suggestion-label">Concept</span>
+              <span class="suggestion-text">Explain quantized LLM inference in simple terms</span>
+            </button>
+            <button class="suggestion" type="button" data-prompt="Write a Python function that retries an HTTP request with exponential backoff.">
+              <span class="suggestion-label">Code</span>
+              <span class="suggestion-text">Write a Python retry function with exponential backoff</span>
+            </button>
+            <button class="suggestion" type="button" data-prompt="Give me 5 practical tips for building reliable REST APIs.">
+              <span class="suggestion-label">Advice</span>
+              <span class="suggestion-text">5 tips for building reliable REST APIs</span>
+            </button>
+            <button class="suggestion" type="button" data-prompt="Summarize the tradeoffs between running an LLM on CPU vs GPU.">
+              <span class="suggestion-label">Tradeoffs</span>
+              <span class="suggestion-text">CPU vs GPU for running LLMs</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="composer-wrap">
+        <div class="composer" id="composer">
+          <textarea class="composer-input" id="promptInput" rows="1" placeholder="Message Aura..." aria-label="Message"></textarea>
+          <div class="composer-actions">
+            <p class="composer-hint" id="composerHint"><span class="kbd">Enter</span> to send <span class="composer-hint-sep">·</span> <span class="kbd">Shift</span>+<span class="kbd">Enter</span> for newline</p>
+            <button class="btn-send" id="sendBtn" type="button" aria-label="Send message">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 19V5M12 5l-6 6M12 5l6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <p class="composer-disclaimer">Aura can make mistakes. Verify important information. Responses are generated locally by your backend.</p>
+      </div>
+    </main>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
